@@ -5,3 +5,12 @@ A standalone 2D HTML5 Canvas sightline strategy game set inside a brass-and-ruby
 ## Running the Game
 
 Open `g0618_horology_theodolite.html` directly in any modern desktop or mobile browser (no build step required; uses Tailwind CDN and Google Fonts).
+
+## Controls & Sighting Console
+
+- **Move Automaton:** `W/A/S/D` or `Arrow Keys`, or click an adjacent walkable tile
+- **Select Theodolite Node:** `Tab`, click a Theodolite on the grid, or press `◄ NODE`
+- **Rotate Transit Scope:** `Q` (counter-clockwise) / `E` (clockwise), console aim buttons, or click a direction on the canvas
+- **Project Laser Viaduct:** `Space` / `Enter` or `⚡ PROJECT VIADUCT`
+- **Undo Last Pulse:** `Z` or `↶ UNDO`
+- **Restart Chamber:** `R` or `↻ RESTART`
