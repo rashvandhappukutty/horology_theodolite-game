@@ -906,6 +906,129 @@
       }
     }
 
+    // =========================================================================
+    // 6. MAIN SIMULATION UPDATE LOOP
+    // =========================================================================
+    function spawnParticles(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 30 + Math.random() * 75;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 2.5 + Math.random() * 3,
+          color,
+          life: 0.45 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color = '#fde047') {
+      floatingTexts.push({ x, y, text, color, life: 1.1 });
+    }
+
+    function update(dt) {
+      bgGearAngle += dt * 0.18;
+
+      // Update particles & floating labels
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        floatingTexts[i].y -= 26 * dt;
+        floatingTexts[i].life -= dt;
+        if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      if (gameState !== 'PLAYING') return;
+
+      elapsedTime += dt;
+      if (player.moveCooldown > 0) player.moveCooldown -= dt;
+      player.bobPhase += dt * 10;
+
+      // Smoothly interpolate Horologist visual position toward grid cell center
+      const targetPos = cellCenter(player.c, player.r);
+      player.renderX += (targetPos.x - player.renderX) * Math.min(1, dt * 16);
+      player.renderY += (targetPos.y - player.renderY) * Math.min(1, dt * 16);
+
+      // Animate laser viaduct beam lock-in & node flash
+      for (const v of viaducts) {
+        if (v.anim < 1) v.anim = Math.min(1, v.anim + dt * 5);
+      }
+      for (const t of theodolites) {
+        if (t.pulseFlash > 0) t.pulseFlash = Math.max(0, t.pulseFlash - dt * 2.5);
+      }
+
+      // Check Conveyor Belt Transport if standing on tile `2`
+      if (grid[player.r][player.c] === 2) {
+        player.conveyorTimer -= dt;
+        if (player.conveyorTimer <= 0) {
+          player.conveyorTimer = 0.34;
+          const conv = conveyors.find(cv => cv.c === player.c && cv.r === player.r);
+          if (conv) {
+            const nextC = player.c + conv.dx * conveyorPolarity;
+            const nextR = player.r + conv.dy * conveyorPolarity;
+            if (isCellWalkable(nextC, nextR)) {
+              player.c = nextC;
+              player.r = nextR;
+              sfx.playConveyorRide();
+              if (grid[nextR][nextC] === 5) {
+                triggerWin();
+                return;
+              }
+            } else {
+              // Conveyor pushed Horologist into the abyss chasm!
+              sfx.playSnap();
+              const abyssPos = cellCenter(nextC, nextR);
+              spawnParticles(abyssPos.x, abyssPos.y, '#fb7185', 16);
+              triggerLose(
+                'SWEPT INTO THE ABYSS!',
+                'An un-reversed gear conveyor carried your Horologist off the brass platform! Time your 3rd Theodolite pulse to reverse conveyor flow.'
+              );
+              return;
+            }
+          }
+        }
+      }
+
+      // Update Slipping Mainspring Coils & Check Sprite Collision
+      for (const coil of coils) {
+        coil.t += coil.dir * coil.speed * 0.42 * dt;
+        coil.spin += dt * 7;
+        if (coil.t >= 1) {
+          coil.t = 1;
+          coil.dir = -1;
+        } else if (coil.t <= 0) {
+          coil.t = 0;
+          coil.dir = 1;
+        }
+
+        const p1 = cellCenter(coil.c1, coil.r1);
+        const p2 = cellCenter(coil.c2, coil.r2);
+        coil.x = p1.x + (p2.x - p1.x) * coil.t;
+        coil.y = p1.y + (p2.y - p1.y) * coil.t;
+
+        const dist = Math.hypot(player.renderX - coil.x, player.renderY - coil.y);
+        if (dist < metrics.tileSize * 0.42) {
+          sfx.playSnap();
+          spawnParticles(player.renderX, player.renderY, '#38bdf8', 18);
+          triggerLose(
+            'SLIPPING MAINSPRING SNAP!',
+            'A high-tension blued-steel mainspring coil struck your Horologist! Wait for the coil to pass before crossing the viaduct.'
+          );
+          return;
+        }
+      }
+
+      updateHUD();
+    }
+
   </script>
 </body>
 </html>
