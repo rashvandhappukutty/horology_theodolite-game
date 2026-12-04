@@ -20,3 +20,15 @@ Open `g0618_horology_theodolite.html` directly in any modern desktop or mobile b
 - **Tile Types:** `0` Void Chasm (impassable unless bridged), `1` Brass Platform, `2` Gear-Belt Conveyor, `3` Theodolite Transit Node, `4` Optical Anchor Prism, `5` Crown Jewel Exit
 - **Every-3rd-Pulse Escapement Reversal:** Each Theodolite activation increments `pulseCount`. On every 3rd pulse (`pulseCount % 3 === 0`), `conveyorPolarity` flips between `+1` and `-1`, reversing all conveyor belts
 - **Slipping Mainspring Coils:** Blued-steel coils patrol between endpoints (`c1,r1` to `c2,r2`); colliding with one triggers failure
+
+## Chambers & Scoring
+
+| Stage | Chamber | Grid | Par Pulses | Coils |
+|---|---|---|---|---|
+| 1 | Balance Bridge Calibration | 9×6 | 3 | 0 |
+| 2 | Mainspring Escapement Finale | 10×7 | 3 | 2 |
+| 3 | Tourbillon Cage Alignment | 10×7 | 3 | 2 |
+| 4 | Chronometer Split-Seconds | 11×7 | 4 | 3 |
+| 5 | Grand Complication Masterwork | 11×8 | 4 | 3 |
+
+**Score Formula:** `1000 + max(0, (parPulses + 3 - pulseCount) * 120) + max(50, round((45 - elapsedTime) * 12))`
