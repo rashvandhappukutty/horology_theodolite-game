@@ -669,6 +669,192 @@
       return { c, r };
     }
 
+    // =========================================================================
+    // 4. LEVEL LOADING, RAYCAST SIGHTING & ESCAPEMENT PULSES
+    // =========================================================================
+    function loadLevel(index) {
+      selectedLevelIndex = index;
+      currentLevel = LEVELS[index];
+
+      grid = currentLevel.grid.map(row => [...row]);
+      theodolites = currentLevel.theodolites.map(t => ({
+        ...t,
+        pulseFlash: 0
+      }));
+      selectedTheodoliteIdx = 0;
+      viaducts = [];
+      conveyors = currentLevel.conveyors.map(cv => ({ ...cv }));
+      conveyorPolarity = 1;
+      pulseCount = 0;
+      undoStack = [];
+      particles = [];
+      floatingTexts = [];
+      elapsedTime = 0;
+
+      coils = currentLevel.coils.map(cl => ({
+        ...cl,
+        t: cl.phase,
+        dir: 1,
+        x: 0,
+        y: 0,
+        spin: 0
+      }));
+
+      computeGridMetrics();
+
+      player.c = currentLevel.start.c;
+      player.r = currentLevel.start.r;
+      const startPos = cellCenter(player.c, player.r);
+      player.renderX = startPos.x;
+      player.renderY = startPos.y;
+      player.moveCooldown = 0;
+      player.conveyorTimer = 0;
+
+      document.getElementById('hud-level-name').textContent =
+        `Level ${currentLevel.id}/5: ${currentLevel.name}`;
+      updateHUD();
+
+      document.getElementById('modal-start').classList.add('hidden');
+      document.getElementById('modal-win').classList.add('hidden');
+      document.getElementById('modal-lose').classList.add('hidden');
+
+      gameState = 'PLAYING';
+      sfx.init();
+    }
+
+    /**
+     * Computes the straight sightline ray from a Theodolite node in its current `dirIdx`.
+     * Returns { cells: [{c, r}], hitSolid: boolean, endC, endR }
+     */
+    function traceTheodoliteSight(node) {
+      const dir = DIRS[node.dirIdx];
+      const bridgeCells = [];
+      let c = node.c + dir.dx;
+      let r = node.r + dir.dy;
+      let hitSolid = false;
+
+      while (c >= 0 && c < currentLevel.cols && r >= 0 && r < currentLevel.rows) {
+        const tile = grid[r][c];
+        if (tile === 0) {
+          // Void chasm cell -> can be bridged by laser viaduct!
+          bridgeCells.push({ c, r });
+        } else {
+          // Reached a solid brass platform, prism, node, or exit!
+          hitSolid = true;
+          break;
+        }
+        c += dir.dx;
+        r += dir.dy;
+      }
+
+      return {
+        cells: bridgeCells,
+        hitSolid,
+        endC: hitSolid ? c : c - dir.dx,
+        endR: hitSolid ? r : r - dir.dy
+      };
+    }
+
+    function rotateSelectedTheodolite(delta) {
+      if (gameState !== 'PLAYING' || theodolites.length === 0) return;
+      const node = theodolites[selectedTheodoliteIdx];
+      node.dirIdx = (node.dirIdx + delta + 8) % 8;
+      sfx.playRotateScope();
+      updateHUD();
+    }
+
+    function selectNextTheodolite() {
+      if (gameState !== 'PLAYING' || theodolites.length === 0) return;
+      selectedTheodoliteIdx = (selectedTheodoliteIdx + 1) % theodolites.length;
+      sfx.playRotateScope();
+      updateHUD();
+    }
+
+    /**
+     * Fires / pulses the currently selected Theodolite to lay out a Laser Viaduct
+     * and ticks the 3-beat Pallet Fork Escapement!
+     */
+    function activateSelectedTheodolite() {
+      if (gameState !== 'PLAYING' || theodolites.length === 0) return;
+      const node = theodolites[selectedTheodoliteIdx];
+      const sight = traceTheodoliteSight(node);
+      const nodePos = cellCenter(node.c, node.r);
+
+      if (sight.cells.length === 0) {
+        sfx.playRotateScope();
+        spawnFloatingText(nodePos.x, nodePos.y - 22, 'AIM OVER A CHASM!', '#fbbf24');
+        return;
+      }
+
+      // Save undo snapshot before mutating state
+      undoStack.push({
+        viaducts: JSON.parse(JSON.stringify(viaducts)),
+        conveyorPolarity,
+        pulseCount,
+        playerC: player.c,
+        playerR: player.r,
+        theodoliteDirs: theodolites.map(t => t.dirIdx)
+      });
+
+      // Replace any previous viaduct projected by this same node
+      viaducts = viaducts.filter(v => v.nodeId !== node.id);
+
+      viaducts.push({
+        nodeId: node.id,
+        fromC: node.c,
+        fromR: node.r,
+        toC: sight.endC,
+        toR: sight.endR,
+        cells: sight.cells,
+        anim: 0
+      });
+
+      node.pulseFlash = 1.0;
+      pulseCount++;
+
+      // Check Every-Third-Activation Conveyor Reversal Rule!
+      const isThirdPulse = pulseCount % 3 === 0;
+      if (isThirdPulse) {
+        conveyorPolarity *= -1;
+        spawnFloatingText(
+          width * 0.5,
+          metrics.offsetY - 14,
+          '⚡ 3RD PULSE: CONVEYORS REVERSED!',
+          '#fb7185'
+        );
+      } else {
+        spawnFloatingText(
+          nodePos.x,
+          nodePos.y - 24,
+          `VIADUCT LOCKED (${pulseCount % 3}/3)`,
+          '#22d3ee'
+        );
+      }
+
+      sfx.playPulseLaser(isThirdPulse);
+      spawnParticles(nodePos.x, nodePos.y, '#22d3ee', 10);
+      updateHUD();
+    }
+
+    function undoLastPulse() {
+      if (gameState !== 'PLAYING' || undoStack.length === 0) return;
+      const snap = undoStack.pop();
+      viaducts = snap.viaducts;
+      conveyorPolarity = snap.conveyorPolarity;
+      pulseCount = snap.pulseCount;
+      player.c = snap.playerC;
+      player.r = snap.playerR;
+      const pos = cellCenter(player.c, player.r);
+      player.renderX = pos.x;
+      player.renderY = pos.y;
+      snap.theodoliteDirs.forEach((d, idx) => {
+        if (theodolites[idx]) theodolites[idx].dirIdx = d;
+      });
+      sfx.playRotateScope();
+      spawnFloatingText(pos.x, pos.y - 20, 'PULSE UNDONE', '#fde047');
+      updateHUD();
+    }
+
   </script>
 </body>
 </html>
