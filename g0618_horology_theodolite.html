@@ -137,6 +137,66 @@
         </button>
       </div>
     </div>
+
+    <!-- MODAL OVERLAY: START BRIEFING & 5-STAGE SELECTOR -->
+    <div id="modal-start" class="absolute inset-0 bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-4 z-30">
+      <div class="bg-slate-900 border-2 border-amber-400/60 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <div>
+            <span class="inline-block bg-amber-400/20 border border-amber-400/40 text-amber-300 font-mono-tech text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">
+              STRATEGY • HOROLOGICAL SIGHTLINES • 5 STAGES
+            </span>
+            <h2 class="font-horology text-2xl sm:text-3xl font-bold text-amber-300 tracking-wide">
+              G0618: HOROLOGY THEODOLITE
+            </h2>
+          </div>
+          <div class="hidden sm:flex flex-col items-end text-right text-xs text-slate-400 font-mono-tech">
+            <span>DIFFICULTY: <strong class="text-rose-400">HARD</strong></span>
+            <span>TOTAL SCORE: <strong id="start-best-score" class="text-emerald-400">0</strong></span>
+          </div>
+        </div>
+
+        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">
+          Inside a giant brass-and-ruby pocketwatch escapement, guide your <strong class="text-amber-300">Horologist Automaton</strong> to the <strong class="text-rose-400">Crown Jewel Exit</strong>. Sight <strong class="text-cyan-300">Theodolite Transit Scopes</strong> across chasms to project hard-light <strong class="text-cyan-300">Laser Viaducts</strong>—while mastering the <strong class="text-amber-300">Every-3rd-Pulse Conveyor Reversal</strong> and avoiding <strong class="text-sky-400">Slipping Mainspring Coils</strong>!
+        </p>
+
+        <!-- Core Rules Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5 text-xs">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3">
+            <div class="font-mono-tech font-bold text-cyan-300 mb-1">1. SIGHT & PROJECT</div>
+            <p class="text-slate-300 leading-snug">Click a <strong class="text-amber-300">Theodolite Node</strong> (or press <strong class="text-white">Tab</strong>), rotate its scope (<strong class="text-white">Q/E</strong> or click direction), and hit <strong class="text-cyan-300">SPACE</strong> to bridge chasms.</p>
+          </div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3">
+            <div class="font-mono-tech font-bold text-amber-300 mb-1">2. 3-BEAT REVERSAL</div>
+            <p class="text-slate-300 leading-snug"><strong class="text-rose-400">Every 3rd activation</strong> trips the escapement pallet fork and <strong class="text-amber-300">reverses all gear conveyors</strong> across the movement!</p>
+          </div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3">
+            <div class="font-mono-tech font-bold text-rose-400 mb-1">3. MOVE & AVOID</div>
+            <p class="text-slate-300 leading-snug">Move via <strong class="text-white">WASD / Arrows</strong> or <strong class="text-white">click adjacent tiles</strong>. Avoid stepping into void chasms or <strong class="text-sky-300">Slipping Mainspring Coils</strong>!</p>
+          </div>
+        </div>
+
+        <!-- 5 Stage Selector -->
+        <div class="mb-5">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="font-mono-tech font-bold text-xs text-amber-300 uppercase tracking-wider">Select Pocketwatch Chamber (All 5 Playable)</h3>
+            <span class="text-[11px] text-slate-400">Click any chamber to begin</span>
+          </div>
+          <div id="level-grid" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-800">
+          <div class="text-xs text-slate-400">
+            Shortcuts: <strong class="text-slate-200">Q/E</strong> Aim • <strong class="text-slate-200">Space</strong> Project • <strong class="text-slate-200">Z</strong> Undo • <strong class="text-slate-200">R</strong> Restart
+          </div>
+          <button id="btn-play-selected" class="w-full sm:w-auto px-7 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-95 text-slate-950 font-mono-tech font-bold text-sm sm:text-base tracking-wide shadow-lg transition cursor-pointer">
+            ENTER CHAMBER 1 ►
+          </button>
+        </div>
+      </div>
+    </div>
   </main>
 </body>
 </html>
