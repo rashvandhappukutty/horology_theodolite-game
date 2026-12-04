@@ -1029,6 +1029,129 @@
       updateHUD();
     }
 
+    // =========================================================================
+    // 7. HUD, STAGE SELECTOR & WIN/LOSE HANDLERS
+    // =========================================================================
+    function updateHUD() {
+      const mod3 = pulseCount % 3;
+      const pulseText = document.getElementById('hud-pulse-text');
+      const box = document.getElementById('hud-escapement-box');
+
+      if (mod3 === 2) {
+        pulseText.textContent = 'PULSE 2/3 (NEXT REVERSES!)';
+        pulseText.className = 'font-mono-tech font-bold text-xs sm:text-sm text-rose-400';
+        box.className = 'flex items-center gap-2.5 bg-slate-900/95 border border-rose-500/70 rounded-xl px-3 py-1.5 shadow-inner';
+      } else {
+        pulseText.textContent = `PULSE ${mod3}/3`;
+        pulseText.className = 'font-mono-tech font-bold text-xs sm:text-sm text-cyan-300';
+        box.className = 'flex items-center gap-2.5 bg-slate-900/95 border border-amber-500/40 rounded-xl px-3 py-1.5 shadow-inner';
+      }
+
+      document.getElementById('pip-1').className =
+        mod3 >= 1
+          ? 'w-3 h-3 rounded-full bg-cyan-400 shadow shadow-cyan-400/60'
+          : 'w-3 h-3 rounded-full bg-slate-800 border border-amber-400/50';
+      document.getElementById('pip-2').className =
+        mod3 >= 2
+          ? 'w-3 h-3 rounded-full bg-amber-400 shadow shadow-amber-400/60'
+          : 'w-3 h-3 rounded-full bg-slate-800 border border-amber-400/50';
+      document.getElementById('pip-3').className =
+        pulseCount > 0 && mod3 === 0
+          ? 'w-3 h-3 rounded-full bg-rose-500 shadow shadow-rose-500/80'
+          : 'w-3 h-3 rounded-full bg-slate-800 border border-rose-400/70';
+
+      document.getElementById('hud-viaducts').textContent = `${viaducts.length} ACTIVE`;
+      document.getElementById('hud-timer').textContent = `${elapsedTime.toFixed(1)}s`;
+
+      const liveScore = Math.max(0, 1500 - pulseCount * 60 - Math.floor(elapsedTime * 8));
+      document.getElementById('hud-score').textContent = liveScore.toLocaleString();
+
+      if (theodolites[selectedTheodoliteIdx]) {
+        const node = theodolites[selectedTheodoliteIdx];
+        document.getElementById('selected-node-badge').textContent =
+          `SCOPE #${node.id} (${DIRS[node.dirIdx].label})`;
+      }
+    }
+
+    function triggerWin() {
+      gameState = 'WIN';
+      sfx.playWin();
+
+      const parBonus = Math.max(0, (currentLevel.parPulses + 3 - pulseCount) * 120);
+      const timeBonus = Math.max(50, Math.round((45 - elapsedTime) * 12));
+      const finalScore = 1000 + parBonus + timeBonus;
+
+      if (finalScore > bestScores[selectedLevelIndex]) {
+        bestScores[selectedLevelIndex] = finalScore;
+      }
+
+      document.getElementById('hud-score').textContent = finalScore.toLocaleString();
+
+      const isFinal = selectedLevelIndex === LEVELS.length - 1;
+      document.getElementById('win-badge').textContent = isFinal
+        ? 'GRAND HOROLOGIST — ALL 5 CHAMBERS CALIBRATED!'
+        : `CHAMBER ${currentLevel.id}/5 CALIBRATED!`;
+      document.getElementById('win-title').textContent = isFinal
+        ? 'MASTER OF THE ESCAPEMENT!'
+        : `${currentLevel.name.toUpperCase()} SOLVED!`;
+      document.getElementById('win-pulses').textContent = `${pulseCount} (Par: ${currentLevel.parPulses})`;
+      document.getElementById('win-time').textContent = `${elapsedTime.toFixed(1)}s`;
+      document.getElementById('win-bonus').textContent = `+${parBonus + timeBonus} pts`;
+      document.getElementById('win-score').textContent = finalScore.toLocaleString();
+
+      document.getElementById('btn-next-level').textContent = isFinal
+        ? 'CHAMBER SELECTOR ►'
+        : `CHAMBER ${currentLevel.id + 1} ►`;
+
+      document.getElementById('modal-win').classList.remove('hidden');
+    }
+
+    function triggerLose(title, reason) {
+      gameState = 'LOSE';
+      document.getElementById('lose-title').textContent = title;
+      document.getElementById('lose-reason').textContent = reason;
+      document.getElementById('modal-lose').classList.remove('hidden');
+    }
+
+    function renderLevelSelector() {
+      const gridEl = document.getElementById('level-grid');
+      gridEl.innerHTML = '';
+      LEVELS.forEach((lvl, idx) => {
+        const isSel = idx === selectedLevelIndex;
+        const btn = document.createElement('button');
+        btn.className = `text-left p-2.5 rounded-2xl border transition flex flex-col justify-between cursor-pointer ${
+          isSel
+            ? 'bg-amber-400/20 border-amber-300 shadow-md'
+            : 'bg-slate-950/90 border-slate-800 hover:border-amber-400/50'
+        }`;
+        btn.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono-tech font-bold text-xs ${isSel ? 'text-amber-300' : 'text-slate-400'}">STAGE ${lvl.id}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 font-mono-tech">Par ${lvl.parPulses}</span>
+            </div>
+            <div class="font-horology font-bold text-xs sm:text-sm text-white leading-tight mb-1">${lvl.name}</div>
+            <div class="text-[10px] text-slate-400 leading-tight">${lvl.subtitle}</div>
+          </div>
+          <div class="mt-2 pt-1.5 border-t border-slate-800 flex justify-between items-center text-[10px] font-mono-tech">
+            <span class="text-slate-500">BEST</span>
+            <span class="text-emerald-400 font-bold">${bestScores[idx] > 0 ? bestScores[idx] : '—'}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          selectedLevelIndex = idx;
+          document.getElementById('btn-play-selected').textContent = `ENTER CHAMBER ${lvl.id} ►`;
+          renderLevelSelector();
+        });
+        btn.addEventListener('dblclick', () => loadLevel(idx));
+        gridEl.appendChild(btn);
+      });
+
+      const totalBest = bestScores.reduce((a, b) => a + b, 0);
+      document.getElementById('start-best-score').textContent = totalBest.toLocaleString();
+      document.getElementById('btn-play-selected').textContent = `ENTER CHAMBER ${selectedLevelIndex + 1} ►`;
+    }
+
   </script>
 </body>
 </html>
