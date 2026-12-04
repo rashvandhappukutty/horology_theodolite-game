@@ -14,3 +14,9 @@ Open `g0618_horology_theodolite.html` directly in any modern desktop or mobile b
 - **Project Laser Viaduct:** `Space` / `Enter` or `⚡ PROJECT VIADUCT`
 - **Undo Last Pulse:** `Z` or `↶ UNDO`
 - **Restart Chamber:** `R` or `↻ RESTART`
+
+## Core Mechanics & Hazards
+
+- **Tile Types:** `0` Void Chasm (impassable unless bridged), `1` Brass Platform, `2` Gear-Belt Conveyor, `3` Theodolite Transit Node, `4` Optical Anchor Prism, `5` Crown Jewel Exit
+- **Every-3rd-Pulse Escapement Reversal:** Each Theodolite activation increments `pulseCount`. On every 3rd pulse (`pulseCount % 3 === 0`), `conveyorPolarity` flips between `+1` and `-1`, reversing all conveyor belts
+- **Slipping Mainspring Coils:** Blued-steel coils patrol between endpoints (`c1,r1` to `c2,r2`); colliding with one triggers failure
