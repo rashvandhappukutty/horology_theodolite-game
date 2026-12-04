@@ -855,6 +855,57 @@
       updateHUD();
     }
 
+    // =========================================================================
+    // 5. WALKABILITY, CONVEYORS & COLLISION DETECTION
+    // =========================================================================
+    function isCellBridged(c, r) {
+      for (const v of viaducts) {
+        for (const cell of v.cells) {
+          if (cell.c === c && cell.r === r) return true;
+        }
+      }
+      return false;
+    }
+
+    function isCellWalkable(c, r) {
+      if (c < 0 || c >= currentLevel.cols || r < 0 || r >= currentLevel.rows) return false;
+      const tile = grid[r][c];
+      if (tile > 0) return true;
+      return isCellBridged(c, r);
+    }
+
+    function attemptMovePlayer(dc, dr) {
+      if (gameState !== 'PLAYING' || player.moveCooldown > 0) return;
+      const nc = player.c + dc;
+      const nr = player.r + dr;
+
+      if (!isCellWalkable(nc, nr)) {
+        // Warn player at chasm edge without unfairly instant-killing on accidental tap
+        const curPos = cellCenter(player.c, player.r);
+        spawnFloatingText(curPos.x, curPos.y - 18, 'VOID CHASM! PROJECT VIADUCT', '#fb7185');
+        player.moveCooldown = 0.14;
+        return;
+      }
+
+      player.c = nc;
+      player.r = nr;
+      player.moveCooldown = 0.14;
+      player.conveyorTimer = 0.22; // Slight pause before conveyor shifts player
+      sfx.playStep();
+
+      // Auto-select Theodolite if player steps onto it
+      const steppedNodeIdx = theodolites.findIndex(t => t.c === nc && t.r === nr);
+      if (steppedNodeIdx !== -1) {
+        selectedTheodoliteIdx = steppedNodeIdx;
+        updateHUD();
+      }
+
+      // Check Crown Jewel Exit arrival!
+      if (grid[nr][nc] === 5) {
+        triggerWin();
+      }
+    }
+
   </script>
 </body>
 </html>
