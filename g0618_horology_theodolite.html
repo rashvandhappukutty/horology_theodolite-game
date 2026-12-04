@@ -272,5 +272,117 @@
       </div>
     </div>
   </main>
+
+  <script>
+    /**
+     * G0618: HOROLOGY THEODOLITE
+     * Single-Screen 2D HTML5 Canvas Sight-Driven Strategy Game
+     *
+     * Core Architectural Mechanics:
+     * 1. Grid-based Pocketwatch Interior Chamber (`cols x rows` cells):
+     *    - `0`: Abyss / Void Chasm (impassable unless bridged by an active Laser Viaduct!)
+     *    - `1`: Engraved Brass Platform (walkable solid ground)
+     *    - `2`: Gear-Belt Conveyor (automatically carries the Horologist one step in its active arrow direction;
+     *           direction flips globally on EVERY 3RD theodolite pulse!)
+     *    - `3`: Escapement-Pallet Theodolite Node (interactive transit scope turret; rotating & pulsing projects a
+     *           straight hard-light Laser Viaduct across void chasms up to the next solid platform/prism)
+     *    - `4`: Optical Anchor Prism (walkable platform that receives/terminates laser viaduct beams cleanly)
+     *    - `5`: Crown Jewel Exit (Level Goal)
+     * 2. Escapement 3-Beat Pallet Fork Rule:
+     *    - Every activation of any Theodolite increments `pulseCount`.
+     *    - When `pulseCount % 3 === 0`, the escapement fork trips with a mechanical clunk and reverses all
+     *      conveyor belt orientations (`+1` <-> `-1`), enabling players to ride conveyors both ways or avoid
+     *      being dumped into chasms!
+     * 3. Slipping Mainspring Coils (Hazards):
+     *    - Patrol smoothly along linear tracks or sweep orbital arcs across platforms & viaducts.
+     *    - Colliding with a mainspring coil triggers clockwork shatter particles and immediate failure.
+     * 4. Full Undo (`Z`) & Instant Restart (`R`) support for true strategic experimentation.
+     */
+
+    // =========================================================================
+    // 1. PROCEDURAL WEB AUDIO ENGINE
+    // =========================================================================
+    class HorologyAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (this.ctx) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        } catch (e) {
+          console.warn('Web Audio unavailable:', e);
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playTone(freq, type, duration, vol = 0.14, slideFreq = null, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideFreq) {
+          osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+        }
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playStep() {
+        this.playTone(260, 'triangle', 0.045, 0.08, 190, 0);
+      }
+
+      playConveyorRide() {
+        this.playTone(190, 'sawtooth', 0.08, 0.07, 250, 0);
+      }
+
+      playRotateScope() {
+        // Crisp vernier ratchet click
+        this.playTone(720, 'square', 0.035, 0.1, 480, 0);
+      }
+
+      playPulseLaser(isThirdBeat) {
+        // Hard-light laser viaduct lock-in hum
+        this.playTone(440, 'sine', 0.16, 0.16, 880, 0);
+        this.playTone(660, 'triangle', 0.18, 0.12, 990, 0.03);
+        if (isThirdBeat) {
+          // Heavy brass escapement pallet fork reversal clunk
+          this.playTone(150, 'sawtooth', 0.22, 0.2, 75, 0.06);
+          this.playTone(300, 'square', 0.14, 0.14, 150, 0.12);
+        }
+      }
+
+      playSnap() {
+        this.playTone(180, 'sawtooth', 0.35, 0.24, 36, 0);
+        this.playTone(520, 'square', 0.18, 0.16, 95, 0.02);
+      }
+
+      playWin() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.28, 0.16, null, i * 0.085));
+      }
+    }
+
+    const sfx = new HorologyAudio();
+
+  </script>
 </body>
 </html>
