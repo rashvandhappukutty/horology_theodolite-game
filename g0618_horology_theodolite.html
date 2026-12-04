@@ -1702,6 +1702,31 @@
       }
     }
 
+    // =========================================================================
+    // 10. MAIN ANIMATION LOOP & BOOTSTRAP
+    // =========================================================================
+    let lastTime = 0;
+
+    function loop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+      lastTime = timestamp;
+
+      update(dt);
+      draw();
+
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      loadLevel(0);
+      gameState = 'MENU';
+      document.getElementById('modal-start').classList.remove('hidden');
+      renderLevelSelector();
+      draw();
+      requestAnimationFrame(loop);
+    };
   </script>
 </body>
 </html>
