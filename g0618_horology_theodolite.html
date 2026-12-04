@@ -112,5 +112,31 @@
       </button>
     </div>
   </header>
+
+  <!-- MAIN CANVAS VIEWPORT -->
+  <main id="canvas-wrapper" class="relative flex-1 w-full overflow-hidden bg-[#0b0f19]">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- BOTTOM THEODOLITE SIGHTING CONSOLE (Touch + Mouse + Keyboard Shortcut Bar) -->
+    <div id="sight-console" class="pointer-events-none absolute inset-x-0 bottom-2.5 px-3 flex justify-center z-10">
+      <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-2 bg-slate-950/90 border border-amber-500/45 px-3 py-2 rounded-2xl backdrop-blur-md shadow-2xl">
+        <button id="btn-prev-node" title="Select Previous Theodolite (Tab)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-amber-500/30 text-amber-200 font-mono-tech font-bold text-xs cursor-pointer">
+          ◄ NODE
+        </button>
+        <div id="selected-node-badge" class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/40 font-mono-tech font-bold text-xs text-amber-300">
+          SCOPE #1 (0°)
+        </div>
+        <button id="btn-rot-ccw" title="Rotate Sight Left (Q)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-cyan-300 font-mono-tech font-bold text-xs cursor-pointer">
+          ↺ AIM [Q]
+        </button>
+        <button id="btn-rot-cw" title="Rotate Sight Right (E)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-cyan-300 font-mono-tech font-bold text-xs cursor-pointer">
+          ↻ AIM [E]
+        </button>
+        <button id="btn-fire-sight" title="Project Laser Viaduct & Tick Escapement (Space)" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-300 hover:from-cyan-300 hover:to-teal-200 active:scale-95 text-slate-950 font-mono-tech font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 cursor-pointer">
+          ⚡ PROJECT VIADUCT [SPACE]
+        </button>
+      </div>
+    </div>
+  </main>
 </body>
 </html>
