@@ -583,6 +583,92 @@
       }
     ];
 
+    // =========================================================================
+    // 3. CANVAS & STATE INITIALIZATION
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('canvas-wrapper');
+
+    let width = 960;
+    let height = 560;
+
+    function resizeCanvas() {
+      const rect = wrapper.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      computeGridMetrics();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    let selectedLevelIndex = 0;
+    let bestScores = [0, 0, 0, 0, 0];
+
+    let gameState = 'MENU'; // 'MENU' | 'PLAYING' | 'WIN' | 'LOSE'
+    let currentLevel = LEVELS[0];
+
+    // Chamber Runtime State
+    let grid = [];
+    let theodolites = [];
+    let selectedTheodoliteIdx = 0;
+    let viaducts = []; // Array of { nodeId, cells: [{c, r}], startX, startY, endX, endY, anim: 0..1 }
+    let conveyors = [];
+    let conveyorPolarity = 1; // +1 (initial) or -1 (reversed every 3rd pulse!)
+    let pulseCount = 0;
+    let undoStack = [];
+
+    let coils = [];
+    let particles = [];
+    let floatingTexts = [];
+    let elapsedTime = 0;
+    let bgGearAngle = 0;
+
+    // Grid Layout Metrics
+    const metrics = {
+      tileSize: 56,
+      offsetX: 0,
+      offsetY: 0
+    };
+
+    // Horologist Automaton Player State
+    const player = {
+      c: 1,
+      r: 2,
+      renderX: 0,
+      renderY: 0,
+      moveCooldown: 0,
+      conveyorTimer: 0,
+      bobPhase: 0
+    };
+
+    function computeGridMetrics() {
+      const cols = currentLevel ? currentLevel.cols : 9;
+      const rows = currentLevel ? currentLevel.rows : 6;
+      const availW = width - 48;
+      const availH = height - 118; // Leave room for top tip & bottom sighting bar
+      metrics.tileSize = Math.max(36, Math.min(68, Math.floor(Math.min(availW / cols, availH / rows))));
+      metrics.offsetX = Math.floor(width * 0.5 - (cols * metrics.tileSize) * 0.5);
+      metrics.offsetY = Math.floor(height * 0.47 - (rows * metrics.tileSize) * 0.5 + 8);
+    }
+
+    function cellCenter(c, r) {
+      return {
+        x: metrics.offsetX + (c + 0.5) * metrics.tileSize,
+        y: metrics.offsetY + (r + 0.5) * metrics.tileSize
+      };
+    }
+
+    function screenToCell(sx, sy) {
+      const c = Math.floor((sx - metrics.offsetX) / metrics.tileSize);
+      const r = Math.floor((sy - metrics.offsetY) / metrics.tileSize);
+      if (c < 0 || c >= currentLevel.cols || r < 0 || r >= currentLevel.rows) return null;
+      return { c, r };
+    }
+
   </script>
 </body>
 </html>
