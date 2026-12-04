@@ -383,6 +383,206 @@
 
     const sfx = new HorologyAudio();
 
+    // =========================================================================
+    // 2. DIRECTIONS & FIVE VERIFIED SOLVABLE POCKETWATCH LEVELS
+    // =========================================================================
+    // 8 Compass Sighting Directions (index 0..7 clockwise from East)
+    const DIRS = [
+      { dx: 1,  dy: 0,  deg: 0,   label: 'E (0°)' },
+      { dx: 1,  dy: 1,  deg: 45,  label: 'SE (45°)' },
+      { dx: 0,  dy: 1,  deg: 90,  label: 'S (90°)' },
+      { dx: -1, dy: 1,  deg: 135, label: 'SW (135°)' },
+      { dx: -1, dy: 0,  deg: 180, label: 'W (180°)' },
+      { dx: -1, dy: -1, deg: 225, label: 'NW (225°)' },
+      { dx: 0,  dy: -1, deg: 270, label: 'N (270°)' },
+      { dx: 1,  dy: -1, deg: 315, label: 'NE (315°)' }
+    ];
+
+    /**
+     * Tile Codes:
+     * 0 = Chasm (Void)
+     * 1 = Brass Platform
+     * 2 = Conveyor Belt (base direction defined in `conveyors` list)
+     * 3 = Theodolite Transit Node
+     * 4 = Anchor Prism Platform
+     * 5 = Crown Jewel Exit
+     */
+    const LEVELS = [
+      {
+        id: 1,
+        name: "Balance Bridge Calibration",
+        subtitle: "Two-Node Theodolite Intro • Zero Mainsprings",
+        cols: 9,
+        rows: 6,
+        parPulses: 3,
+        tip: "LEVEL 1: Sight Node #1 East across the chasm (SPACE), walk across, then sight Node #2 South to the Crown Jewel!",
+        start: { c: 1, r: 2 },
+        grid: [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 1, 1, 0, 0, 0, 1, 1, 0],
+          [0, 1, 3, 0, 0, 0, 3, 1, 0],
+          [0, 1, 1, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 1, 4, 5, 0]
+        ],
+        // Initial theodolite orientations (dirIndex in DIRS)
+        theodolites: [
+          { id: 1, c: 2, r: 2, dirIdx: 6 }, // Starts aimed North; rotate to East (0) -> bridges (3,2)(4,2)(5,2) to (6,2)!
+          { id: 2, c: 6, r: 2, dirIdx: 4 }  // Starts aimed West; rotate to South (2) -> bridges (6,3)(6,4) to Prism (6,5)!
+        ],
+        conveyors: [
+          // Decorative/educational conveyor strip on upper platform showing 3-pulse reversal rule
+          { c: 6, r: 1, dx: 1, dy: 0 },
+          { c: 7, r: 1, dx: -1, dy: 0 }
+        ],
+        coils: [] // Level 1 has no active slipping mainspring coils
+      },
+      {
+        id: 2,
+        name: "Mainspring Escapement Finale",
+        subtitle: "3-Beat Conveyor Reversals & Slipping Coils",
+        cols: 10,
+        rows: 7,
+        parPulses: 3,
+        tip: "LEVEL 2: Project 3 laser viaducts—on Pulse 3/3 the conveyor belt reverses East to carry you past the mainspring coil!",
+        start: { c: 1, r: 1 },
+        grid: [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 1, 3, 0, 0, 4, 1, 0, 0, 0],
+          [0, 1, 1, 0, 0, 1, 3, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 2, 2, 2, 4, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 1, 3, 0, 5, 0],
+          [0, 0, 0, 0, 0, 1, 1, 0, 0, 0]
+        ],
+        theodolites: [
+          // Node 1 bridges East to (5,1)
+          { id: 1, c: 2, r: 1, dirIdx: 2 },
+          // Node 2 aims SW (3) across chasm to Prism (5,4) at end of conveyor!
+          { id: 2, c: 6, r: 2, dirIdx: 0 },
+          // Node 3 bridges East (0) from (6,5) across (7,5) to Exit (8,5)!
+          { id: 3, c: 6, r: 5, dirIdx: 6 }
+        ],
+        conveyors: [
+          // Starts flowing West (-1, 0) into chasm! On 3rd pulse, reverses East (+1, 0) toward (5,4)!
+          { c: 2, r: 4, dx: -1, dy: 0 },
+          { c: 3, r: 4, dx: -1, dy: 0 },
+          { c: 4, r: 4, dx: -1, dy: 0 }
+        ],
+        coils: [
+          // Patrols vertically across the mid-right bridge & viaduct lane
+          { c1: 5, r1: 1, c2: 5, r2: 6, speed: 1.55, phase: 0.0 },
+          // Patrols horizontally across the lower approach
+          { c1: 1, r1: 3, c2: 8, r2: 3, speed: 1.85, phase: 0.5 }
+        ]
+      },
+      {
+        id: 3,
+        name: "Tourbillon Cage Alignment",
+        subtitle: "Diagonal Sightlines & Dual Reversing Belts",
+        cols: 10,
+        rows: 7,
+        parPulses: 3,
+        tip: "LEVEL 3: Use 45° diagonal sightlines across the central Tourbillon hub and ride the reversed conveyor bridge!",
+        start: { c: 1, r: 5 },
+        grid: [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 4, 2, 2, 4, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+          [0, 1, 3, 0, 0, 4, 0, 3, 0, 5],
+          [0, 1, 1, 0, 0, 1, 0, 1, 0, 0],
+          [0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ],
+        theodolites: [
+          // Node 1 (2,3) aims East (0) across (3,3)(4,3) to central Prism (5,3)
+          { id: 1, c: 2, r: 3, dirIdx: 6 },
+          // Node 2 (7,3) aims NW (5) across (6,2) to (5,1) OR East (0) to Exit (9,3)!
+          { id: 2, c: 7, r: 3, dirIdx: 2 },
+          // Extra decoy/helper node on lower platform
+          { id: 3, c: 2, r: 4, dirIdx: 0 }
+        ],
+        conveyors: [
+          { c: 5, r: 1, dx: -1, dy: 0 },
+          { c: 6, r: 1, dx: -1, dy: 0 }
+        ],
+        coils: [
+          { c1: 3, r1: 1, c2: 3, r2: 5, speed: 1.65, phase: 0.2 },
+          { c1: 8, r1: 1, c2: 8, r2: 5, speed: 1.75, phase: 0.7 }
+        ]
+      },
+      {
+        id: 4,
+        name: "Chronometer Split-Seconds",
+        subtitle: "Chained Conveyors & Synchronized Coils",
+        cols: 11,
+        rows: 7,
+        parPulses: 4,
+        tip: "LEVEL 4: Count your escapement pulses carefully—Pulse 3/3 reverses the central bridge conveyor!",
+        start: { c: 1, r: 3 },
+        grid: [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 4, 1, 3, 0, 0, 4, 1, 0],
+          [0, 0, 0, 1, 0, 0, 0, 0, 1, 3, 0],
+          [0, 1, 3, 0, 0, 2, 2, 4, 0, 0, 0],
+          [0, 1, 1, 0, 0, 0, 0, 1, 0, 5, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ],
+        theodolites: [
+          { id: 1, c: 2, r: 3, dirIdx: 2 }, // Aim NE (7) -> (3,2) or East (0) -> (3,3)(4,3) into Conveyor (5,3)!
+          { id: 2, c: 5, r: 1, dirIdx: 4 }, // Aim East (0) -> (6,1)(7,1) to Prism (8,1)
+          { id: 3, c: 9, r: 2, dirIdx: 6 }  // Aim South (2) -> (9,3) to Exit (9,4)!
+        ],
+        conveyors: [
+          // Starts flowing East (+1,0) so you can ride it right away!
+          { c: 5, r: 3, dx: 1, dy: 0 },
+          { c: 6, r: 3, dx: 1, dy: 0 }
+        ],
+        coils: [
+          { c1: 4, r1: 2, c2: 4, r2: 5, speed: 1.75, phase: 0.0 },
+          { c1: 7, r1: 0, c2: 7, r2: 5, speed: 1.9, phase: 0.45 },
+          { c1: 8, r1: 3, c2: 10, r2: 3, speed: 1.5, phase: 0.8 }
+        ]
+      },
+      {
+        id: 5,
+        name: "Grand Complication Masterwork",
+        subtitle: "4-Theodolite Escapement Sanctuary",
+        cols: 11,
+        rows: 8,
+        parPulses: 4,
+        tip: "FINAL CHAMBER: Coordinate all 4 Theodolites across the Grand Complication movement to reach the Ruby Crown!",
+        start: { c: 1, r: 6 },
+        grid: [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 1, 3, 0, 0, 4, 1, 3, 0, 5, 0],
+          [0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0],
+          [0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0],
+          [0, 0, 4, 1, 3, 2, 0, 4, 1, 0, 0],
+          [0, 0, 1, 0, 0, 0, 0, 1, 3, 0, 0],
+          [0, 1, 3, 0, 0, 0, 0, 0, 1, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ],
+        theodolites: [
+          { id: 1, c: 2, r: 6, dirIdx: 0 }, // Aim North (6) -> (2,5) Prism (2,4)
+          { id: 2, c: 4, r: 4, dirIdx: 2 }, // Aim NE (7) or North/East into Conveyor (5,4)->(5,3)->(5,2)
+          { id: 3, c: 2, r: 1, dirIdx: 2 }, // Optional upper relay East (0) -> (5,1)
+          { id: 4, c: 7, r: 1, dirIdx: 4 }  // Aim East (0) -> (8,1) to Crown Exit (9,1)!
+        ],
+        conveyors: [
+          // Vertical conveyor lifting North (0, -1) from (5,4) through (5,3) to (5,2)!
+          { c: 5, r: 4, dx: 0, dy: -1 },
+          { c: 5, r: 3, dx: 0, dy: -1 }
+        ],
+        coils: [
+          { c1: 3, r1: 2, c2: 3, r2: 6, speed: 1.8, phase: 0.1 },
+          { c1: 6, r1: 1, c2: 6, r2: 6, speed: 2.0, phase: 0.55 },
+          { c1: 8, r1: 0, c2: 8, r2: 3, speed: 1.65, phase: 0.3 }
+        ]
+      }
+    ];
+
   </script>
 </body>
 </html>
