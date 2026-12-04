@@ -197,6 +197,80 @@
         </div>
       </div>
     </div>
+
+    <!-- MODAL OVERLAY: WIN -->
+    <div id="modal-win" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-4 z-30">
+      <div class="bg-slate-900 border-2 border-emerald-400/60 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-3xl">
+          💎
+        </div>
+        <span id="win-badge" class="inline-block bg-emerald-500/20 text-emerald-300 font-mono-tech text-xs font-bold px-3 py-0.5 rounded-full mb-1">
+          CHAMBER 1 CALIBRATED!
+        </span>
+        <h2 id="win-title" class="font-horology text-2xl sm:text-3xl font-bold text-white mb-2">
+          CROWN JEWEL REACHED!
+        </h2>
+        <p id="win-subtitle" class="text-slate-300 text-xs sm:text-sm mb-5">
+          Laser viaducts aligned with true horological precision!
+        </p>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 mb-5 space-y-2 text-xs sm:text-sm font-mono-tech">
+          <div class="flex justify-between">
+            <span class="text-slate-400">THEODOLITE PULSES:</span>
+            <span id="win-pulses" class="text-cyan-300 font-bold">3 (Par: 3)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">CALIBRATION TIME:</span>
+            <span id="win-time" class="text-amber-200 font-bold">18.4s</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">PRECISION BONUS:</span>
+            <span id="win-bonus" class="text-emerald-400 font-bold">+450 pts</span>
+          </div>
+          <div class="h-px bg-slate-800 my-1"></div>
+          <div class="flex justify-between text-base">
+            <span class="text-amber-300 font-bold">CHAMBER SCORE:</span>
+            <span id="win-score" class="text-amber-400 font-bold">1,450</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2.5">
+          <button id="btn-win-replay" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-200 font-mono-tech font-bold text-xs sm:text-sm transition cursor-pointer">
+            REPLAY
+          </button>
+          <button id="btn-next-level" class="flex-[2] py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 active:scale-95 text-slate-950 font-mono-tech font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer">
+            NEXT CHAMBER ►
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL OVERLAY: LOSE -->
+    <div id="modal-lose" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-4 z-30">
+      <div class="bg-slate-900 border-2 border-rose-500/60 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-rose-500/20 border border-rose-400/50 flex items-center justify-center text-3xl">
+          ⚙️
+        </div>
+        <span class="inline-block bg-rose-500/20 text-rose-300 font-mono-tech text-xs font-bold px-3 py-0.5 rounded-full mb-1">
+          MECHANISM JAMMED
+        </span>
+        <h2 id="lose-title" class="font-horology text-2xl sm:text-3xl font-bold text-white mb-2">
+          MAINSPRING SNAP!
+        </h2>
+        <p id="lose-reason" class="text-slate-300 text-xs sm:text-sm mb-5">
+          Your Horologist Automaton was struck by a slipping blued-steel mainspring coil! Time your crossing or re-sight your laser viaducts.
+        </p>
+
+        <div class="flex gap-2.5">
+          <button id="btn-lose-stages" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-mono-tech font-bold text-xs sm:text-sm transition cursor-pointer">
+            CHAMBERS
+          </button>
+          <button id="btn-lose-retry" class="flex-[2] py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-95 text-slate-950 font-mono-tech font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer">
+            RECALIBRATE ↻
+          </button>
+        </div>
+      </div>
+    </div>
   </main>
 </body>
 </html>
